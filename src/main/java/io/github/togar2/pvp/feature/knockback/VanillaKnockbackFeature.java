@@ -42,19 +42,46 @@ public class VanillaKnockbackFeature implements KnockbackFeature {
 	
 	@Override
 	public boolean applyDamageKnockback(Damage damage, LivingEntity target) {
+		double dx, dz;
 		Entity attacker = damage.getAttacker();
 		Entity source = damage.getSource();
-		
-		double dx = attacker.getPosition().x() - target.getPosition().x();
-		double dz = attacker.getPosition().z() - target.getPosition().z();
-		
+
+		if (source instanceof AbstractArrow arrow && attacker == target) {
+			Vec arrowVel = arrow.getVelocity();
+			Vec targetVel = target.getVelocity();
+
+			double arrowHorizSq = ((arrowVel.x() * arrowVel.x()) + (arrowVel.z() * arrowVel.z()));
+			double arrowVertSq  = (arrowVel.y() * arrowVel.y());
+			double targetHorizSq = ((targetVel.x() * targetVel.x()) + (targetVel.z() * targetVel.z()));
+
+			// Tru using the arrow's travel direction for knockback of where
+			// the hit came from. arrowHorizSq > arrowVertSq so a nearly vertical arrow
+			// doesn't produce random sideways knockback
+			if ((arrowHorizSq > arrowVertSq) && (arrowHorizSq > 1.0)) {
+				dx = -arrowVel.x();
+				dz = -arrowVel.z();
+				// Arrow direction isn't usable (too vertical or too slow), so use target's movement direction instead
+			} else if (targetHorizSq > 1.0) {
+				dx = -targetVel.x();
+				dz = -targetVel.z();
+				// Both velocities are useless. Use target facing yaw for direction.
+			} else {
+				double yawRad = Math.toRadians(target.getPosition().yaw());
+				dx = Math.sin(yawRad);
+				dz = -Math.cos(yawRad);
+			}
+		} else {
+			dx = (attacker != null ? attacker.getPosition().x() : 0) - target.getPosition().x();
+			dz = (attacker != null ? attacker.getPosition().z() : 0) - target.getPosition().z();
+		}
+
 		// Randomize direction
 		ThreadLocalRandom random = ThreadLocalRandom.current();
 		while (dx * dx + dz * dz < 0.0001) {
 			dx = random.nextDouble(-1, 1) * 0.01;
 			dz = random.nextDouble(-1, 1) * 0.01;
 		}
-		
+
 		// Set the velocity
 		return applyKnockback(
 				target, attacker, source,
