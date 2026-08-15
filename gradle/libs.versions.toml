@@ -1,5 +1,5 @@
 [versions]
-minestom = "2026.05.17c-26.1.1"
+minestom = "2026.08.07-26.2"
 fastutil = "8.5.12"
 
 [libraries]
