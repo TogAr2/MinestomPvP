@@ -4,7 +4,6 @@ import io.github.togar2.pvp.events.ExplosionEvent;
 import io.github.togar2.pvp.feature.enchantment.EnchantmentFeature;
 import io.github.togar2.pvp.player.CombatPlayer;
 import net.kyori.adventure.nbt.CompoundBinaryTag;
-import net.minestom.server.ServerFlag;
 import net.minestom.server.collision.BoundingBox;
 import net.minestom.server.collision.CollisionUtils;
 import net.minestom.server.coordinate.BlockVec;
@@ -25,6 +24,7 @@ import net.minestom.server.instance.Instance;
 import net.minestom.server.instance.block.Block;
 import net.minestom.server.network.packet.server.play.ExplosionPacket;
 import net.minestom.server.particle.Particle;
+import net.minestom.server.property.ServerProperties;
 import net.minestom.server.sound.SoundEvent;
 
 import net.minestom.server.utils.WeightedList;
@@ -183,7 +183,7 @@ public final class VanillaExplosionSupplier implements ExplosionSupplier {
 									dz * knockback
 							);
 
-							int tps = ServerFlag.SERVER_TICKS_PER_SECOND;
+							int tps = ServerProperties.SERVER_TICKS_PER_SECOND.get();
 							if (entity instanceof Player player) {
 								if (!player.getGameMode().invulnerable() && !player.isFlying()) {
 									playerKnockback.put(player, knockbackVec);
@@ -225,13 +225,11 @@ public final class VanillaExplosionSupplier implements ExplosionSupplier {
 				Chunk chunk = instance.getChunkAt(getCenterX(), getCenterZ());
 				if (chunk != null) {
 					for (Player player : chunk.getViewers()) {
-						Vec knockbackVec = playerKnockback.getOrDefault(player, Vec.ZERO);
 						player.sendPacket(
                                 new ExplosionPacket(
                                         new BlockVec(centerX, centerY, centerZ),
                                         getStrength(),
                                         blocks.size(),
-								        knockbackVec,
                                         Particle.EXPLOSION,
                                         SoundEvent.ENTITY_GENERIC_EXPLODE,
                                         PARTICLES

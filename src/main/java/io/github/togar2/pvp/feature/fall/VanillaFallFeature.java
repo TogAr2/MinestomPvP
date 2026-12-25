@@ -5,7 +5,6 @@ import io.github.togar2.pvp.feature.RegistrableFeature;
 import io.github.togar2.pvp.feature.config.DefinedFeature;
 import io.github.togar2.pvp.feature.config.FeatureConfiguration;
 import io.github.togar2.pvp.feature.state.PlayerStateFeature;
-import net.kyori.adventure.key.Key;
 import net.kyori.adventure.sound.Sound;
 import net.minestom.server.MinecraftServer;
 import net.minestom.server.coordinate.Point;
@@ -21,6 +20,7 @@ import net.minestom.server.event.player.PlayerMoveEvent;
 import net.minestom.server.event.trait.EntityInstanceEvent;
 import net.minestom.server.instance.Instance;
 import net.minestom.server.instance.block.Block;
+import net.minestom.server.instance.block.BlockTags;
 import net.minestom.server.network.packet.server.play.ParticlePacket;
 import net.minestom.server.particle.Particle;
 import net.minestom.server.potion.PotionEffect;
@@ -191,9 +191,9 @@ public class VanillaFallFeature implements FallFeature, RegistrableFeature {
 		Block block = instance.getBlock(offsetDown);
 		
 		Registries registries = MinecraftServer.process();
-		var fences = registries.blocks().getTag(Key.key("minecraft:fences"));
-		var walls = registries.blocks().getTag(Key.key("minecraft:walls"));
-		var fenceGates = registries.blocks().getTag(Key.key("minecraft:fence_gates"));
+		var fences = registries.blocks().getTag(BlockTags.FENCES);
+		var walls = registries.blocks().getTag(BlockTags.WALLS);
+		var fenceGates = registries.blocks().getTag(BlockTags.FENCE_GATES);
 
 		var key = block.asKey();
 		
