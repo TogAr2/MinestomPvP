@@ -111,7 +111,7 @@ public enum ArmorMaterial {
 	}
 	
 	public static EquipmentSlot getRequiredSlot(Material material) {
-		EquipmentSlot slot = material.registry().equipmentSlot();
+		EquipmentSlot slot = material.equipmentSlot();
 		return slot == null ? EquipmentSlot.HELMET : slot;
 	}
 	

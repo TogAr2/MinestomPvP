@@ -3,6 +3,7 @@ package io.github.togar2.pvp.entity.projectile;
 import io.github.togar2.pvp.entity.AreaEffectCloud;
 import io.github.togar2.pvp.feature.effect.EffectFeature;
 import io.github.togar2.pvp.utils.EffectUtil;
+import net.kyori.adventure.sound.Sound;
 import net.minestom.server.collision.BoundingBox;
 import net.minestom.server.component.DataComponents;
 import net.minestom.server.coordinate.Pos;
@@ -13,12 +14,14 @@ import net.minestom.server.item.ItemStack;
 import net.minestom.server.item.component.PotionContents;
 import net.minestom.server.particle.Particle;
 import net.minestom.server.potion.Potion;
+import net.minestom.server.sound.SoundEvent;
 import net.minestom.server.worldevent.WorldEvent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
 
 public class ThrownPotion extends CustomEntityProjectile implements ItemHoldingProjectile {
@@ -47,6 +50,7 @@ public class ThrownPotion extends CustomEntityProjectile implements ItemHoldingP
 	}
 	
 	public void splash(@Nullable Entity entity) {
+		ThreadLocalRandom random = ThreadLocalRandom.current();
 		ItemStack item = getItem();
 		
 		PotionContents potionContents = item.get(DataComponents.POTION_CONTENTS);
@@ -66,7 +70,7 @@ public class ThrownPotion extends CustomEntityProjectile implements ItemHoldingP
 
 		boolean instantEffect = false;
 		for (Potion potion : potions) {
-			if (potion.effect().registry().isInstantaneous()) {
+			if (potion.effect().instantaneous()) {
 				instantEffect = true;
 				break;
 			}
@@ -78,6 +82,13 @@ public class ThrownPotion extends CustomEntityProjectile implements ItemHoldingP
 				position.blockY(), position.blockZ(), effectFeature.getPotionColor(potionContents),
 				64.0, false
 		);
+
+		if (!isSilent()) {
+			getViewersAsAudience().playSound(Sound.sound(
+					SoundEvent.ENTITY_SPLASH_POTION_BREAK, Sound.Source.NEUTRAL,
+					1.0f, random.nextFloat() * 0.1f + 0.9f
+			), position.x(), position.y(), position.z());
+		}
 	}
 	
 	private void applySplash(PotionContents potionContents, @Nullable Entity hitEntity) {

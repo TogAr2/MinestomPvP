@@ -8,6 +8,7 @@ import io.github.togar2.pvp.feature.cooldown.ItemCooldownFeature;
 import io.github.togar2.pvp.utils.PotionFlags;
 import io.github.togar2.pvp.utils.ViewUtil;
 import net.kyori.adventure.sound.Sound;
+import net.minestom.server.MinecraftServer;
 import net.minestom.server.component.DataComponents;
 import net.minestom.server.entity.Entity;
 import net.minestom.server.entity.GameMode;
@@ -29,7 +30,7 @@ import net.minestom.server.potion.CustomPotionEffect;
 import net.minestom.server.potion.Potion;
 import net.minestom.server.potion.PotionEffect;
 import net.minestom.server.potion.TimedPotion;
-import net.minestom.server.registry.RegistryTag;
+import net.minestom.server.registry.HolderSet;
 import net.minestom.server.sound.SoundEvent;
 import org.jetbrains.annotations.Nullable;
 
@@ -210,13 +211,15 @@ public class VanillaFoodFeature implements FoodFeature, RegistrableFeature {
 					));
 				}
 			}
-			case RemoveEffects(RegistryTag<PotionEffect> potionEffects) -> entity.getActiveEffects().stream()
+			case RemoveEffects(HolderSet<PotionEffect> potionEffects) -> entity.getActiveEffects().stream()
 					.map(TimedPotion::potion)
 					.map(Potion::effect)
-					.filter(potionEffects::contains)
+					.filter(activeEffect -> potionEffects.contains(
+						MinecraftServer.process().potionEffect(), activeEffect))
 					.forEach(entity::removeEffect);
 			case ClearAllEffects ignored -> entity.clearEffects();
-			case TeleportRandomly(float diameter) -> ChorusFruitUtil.tryChorusTeleport(entity, diameter);
+			// TODO: Particles
+			case TeleportRandomly(float diameter, boolean directionalParticles) -> ChorusFruitUtil.tryChorusTeleport(entity, diameter);
 			case PlaySound(SoundEvent sound) -> ViewUtil.viewersAndSelf(entity).playSound(Sound.sound(
 					sound, Sound.Source.PLAYER,
 					1.0f, 1.0f
