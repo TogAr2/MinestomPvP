@@ -1,6 +1,6 @@
 [versions]
 minestom = "2026.12.17a-26.4.1"
-fastutil = "8.5.12"
+fastutil = "8.5.19"
 
 [libraries]
 minestom = { group = "net.minestom", name = "minestom", version.ref = "minestom" }
